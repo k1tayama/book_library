@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Категория — Библиотека{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Редактирование категории' if cat else 'Новая категория' }}</h1></div>
+<form class="panel form-grid" method="post" action="{{ '/categories/' ~ cat.id ~ '/edit' if cat else '/categories/new' }}">
+  <label class="span2">Название *
+    <input name="name" required minlength="2" maxlength="60" value="{{ form.get('name', '') }}">
+  </label>
+  <label class="span2">Описание
+    <input name="description" maxlength="300" value="{{ form.get('description', '') }}">
+  </label>
+  <div class="span2 form-actions">
+    <button class="btn btn-primary">Сохранить</button>
+    <a class="btn btn-ghost" href="/categories">Отмена</a>
+  </div>
+</form>
+{% endblock %}

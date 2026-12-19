@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if book else 'Новая книга' }} — Библиотека{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Редактирование книги' if book else 'Новая книга' }}</h1></div>
+<form class="panel form-grid" method="post" action="{{ '/books/' ~ book.id ~ '/edit' if book else '/books/new' }}">
+  <label class="span2">Название *
+    <input name="title" required maxlength="200" value="{{ form.get('title', '') }}">
+  </label>
+  <label>Автор *
+    <input name="author" required maxlength="120" value="{{ form.get('author', '') }}">
+  </label>
+  <label>Год издания
+    <input name="year" type="number" min="0" max="2100" value="{{ form.get('year', '') }}">
+  </label>
+  <label>Категория
+    <select name="category_id">
+      <option value="">Без категории</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}" {{ 'selected' if form.get('category_id', '') | string == c.id | string }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Статус
+    <select name="status">
+      {% for k, v in STATUSES.items() %}
+      <option value="{{ k }}" {{ 'selected' if form.get('status', 'planned') == k }}>{{ v }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Всего страниц
+    <input name="pages_total" type="number" min="0" max="20000" value="{{ form.get('pages_total', 0) }}">
+  </label>
+  <label>Прочитано страниц
+    <input name="pages_read" type="number" min="0" max="20000" value="{{ form.get('pages_read', 0) }}">
+  </label>
+  <label class="span2">Описание
+    <textarea name="description" rows="4" maxlength="5000">{{ form.get('description', '') }}</textarea>
+  </label>
+  <div class="span2 form-actions">
+    <button class="btn btn-primary">{{ 'Сохранить' if book else 'Добавить книгу' }}</button>
+    <a class="btn btn-ghost" href="{{ '/books/' ~ book.id if book else '/books' }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

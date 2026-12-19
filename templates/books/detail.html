@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — Библиотека{% endblock %}
+{% block content %}
+<a class="back" href="/books">← К списку книг</a>
+<div class="detail-grid" data-book="{{ book.id }}" data-total="{{ book.pages_total }}" data-read="{{ book.pages_read }}">
+  <section class="panel book-card">
+    <div class="cover">{{ book.title[0] }}</div>
+    <div class="book-info">
+      <span class="badge js-badge status-{{ book.status }}">{{ book.status_label }}</span>
+      <h1>{{ book.title }}</h1>
+      <p class="lead">{{ book.author }}{% if book.year %} · {{ book.year }}{% endif %}</p>
+      {% if book.category %}<span class="tag">{{ book.category.name }}</span>{% endif %}
+      {% if book.description %}<p class="desc">{{ book.description }}</p>{% endif %}
+      <p class="muted small">Добавлена {{ book.created_at.strftime('%d.%m.%Y') }}{% if user.role == 'admin' %} · владелец: {{ book.owner.username }}{% endif %}</p>
+      <div class="row-actions">
+        <a class="btn btn-dark btn-sm" href="/books/{{ book.id }}/edit">Редактировать</a>
+        <form method="post" action="/books/{{ book.id }}/delete" data-confirm="Удалить книгу «{{ book.title }}» вместе с отзывами?">
+          <button class="btn btn-danger btn-sm">Удалить</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel progress-panel">
+    <h2>Прогресс чтения</h2>
+    <div class="progress big"><div class="progress-fill js-fill" style="width: {{ book.percent }}%"></div></div>
+    <p class="js-progress-text muted">{{ book.pages_read }} / {{ book.pages_total }} стр.</p>
+    {% if book.pages_total %}
+    <form class="js-progress progress-form">
+      <label>Прочитано страниц
+        <input type="number" class="js-pages-input" min="0" max="{{ book.pages_total }}" value="{{ book.pages_read }}">
+      </label>
+      <button class="btn btn-primary btn-sm">Сохранить</button>
+    </form>
+    <div class="quick">
+      <button class="btn btn-ghost btn-sm js-add-pages" data-add="10">+10</button>
+      <button class="btn btn-ghost btn-sm js-add-pages" data-add="25">+25</button>
+      <button class="btn btn-ghost btn-sm js-add-pages" data-add="50">+50</button>
+      <button class="btn btn-dark btn-sm js-finish">Дочитал ✓</button>
+    </div>
+    {% else %}
+    <p class="muted small">Укажите общее число страниц, чтобы отслеживать прогресс.</p>
+    <a class="btn btn-ghost btn-sm" href="/books/{{ book.id }}/edit">Указать страницы</a>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel reviews" id="reviews">
+  <h2>Отзывы <span class="muted js-review-count">({{ reviews | length }})</span></h2>
+  {% for r in reviews %}
+  <article class="review" id="review-{{ r.id }}">
+    <div class="review-head">
+      <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+      <strong>{{ r.author.username }}</strong>
+      <span class="muted small">{{ r.created_at.strftime('%d.%m.%Y') }}</span>
+      {% if r.user_id == user.id or user.role == 'admin' %}
+      <button class="icon-btn danger js-del-review" data-id="{{ r.id }}" title="Удалить отзыв">🗑</button>
+      {% endif %}
+    </div>
+    <p>{{ r.text }}</p>
+  </article>
+  {% else %}
+  <p class="muted">Отзывов пока нет — будьте первым!</p>
+  {% endfor %}
+
+  {% if not my_review %}
+  <form class="review-form" method="post" action="/books/{{ book.id }}/reviews">
+    <h3>Ваш отзыв</h3>
+    <label>Оценка
+      <select name="rating">
+        {% for i in range(1, 6) %}<option value="{{ i }}" {{ 'selected' if i == 5 }}>{{ '★' * i }} ({{ i }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Текст отзыва
+      <textarea name="text" rows="4" minlength="10" maxlength="2000" required placeholder="Минимум 10 символов…"></textarea>
+    </label>
+    <button class="btn btn-primary">Опубликовать</button>
+  </form>
+  {% else %}
+  <p class="muted small">Вы уже оставили отзыв на эту книгу.</p>
+  {% endif %}
+</section>
+{% endblock %}

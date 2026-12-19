@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Импорт CSV — Библиотека{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Импорт из CSV</h1><p class="muted">Загрузите файл — книги появятся в вашей библиотеке</p></div></div>
+<div class="import-grid">
+  <section class="panel">
+    <h2>Загрузить файл</h2>
+    <p class="muted">CSV в UTF-8 или Windows-1251, разделитель «,» или «;». Обязательные колонки:
+      <code>title</code>, <code>author</code>. Необязательные: year, category, status, pages_total, pages_read, description.</p>
+    <form method="post" action="/import" enctype="multipart/form-data" class="upload-form">
+      <input type="file" name="file" accept=".csv,text/csv" required>
+      <button class="btn btn-primary">Импортировать</button>
+    </form>
+    <p><a class="btn btn-ghost btn-sm" href="/import/sample">⬇ Скачать пример CSV</a></p>
+    {% if imported is defined %}
+    <div class="flash success">Импортировано книг: {{ imported }}{% if filename %} из файла «{{ filename }}»{% endif %}</div>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>Пример файла</h2>
+    <pre class="code">title,author,year,category,status,pages_total,pages_read
+Мастер и Маргарита,Михаил Булгаков,1967,Классика,reading,480,120
+Солярис,Станислав Лем,1961,Фантастика,finished,224,224
+Чистый код,Роберт Мартин,2008,Наука,planned,464,0</pre>
+    <p class="muted small">status: planned / reading / finished. Новые категории создаются автоматически.
+      До 300 строк за раз; строки с ошибками пропускаются и показываются в отчёте.</p>
+  </section>
+</div>
+{% endblock %}

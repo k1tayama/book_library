@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Библиотека{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form class="panel auth-card" method="post" action="/register">
+    <h1>Регистрация</h1>
+    <label>Логин<input name="username" required minlength="3" maxlength="30" value="{{ form.get('username', '') }}" autofocus></label>
+    <label>Email<input name="email" type="email" required maxlength="120" value="{{ form.get('email', '') }}"></label>
+    <label>Пароль<input name="password" type="password" required minlength="6" maxlength="100"></label>
+    <label>Повторите пароль<input name="password2" type="password" required minlength="6" maxlength="100"></label>
+    <button class="btn btn-primary">Создать аккаунт</button>
+    <p class="muted small">Уже есть аккаунт? <a href="/login">Войти</a></p>
+  </form>
+</div>
+{% endblock %}

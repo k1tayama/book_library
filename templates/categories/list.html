@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Категории — Библиотека{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Категории</h1><p class="muted">{% if user.role == 'admin' %}Управление полками библиотеки{% else %}Полки вашей библиотеки{% endif %}</p></div>
+  {% if user.role == 'admin' %}<a class="btn btn-primary" href="/categories/new">+ Новая категория</a>{% endif %}
+</div>
+{% if categories %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Название</th><th>Описание</th><th>Книг</th>{% if user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in categories %}
+      <tr>
+        <td><span class="tag">{{ c.name }}</span></td>
+        <td class="muted">{{ c.description or '—' }}</td>
+        <td>{{ counts.get(c.id, 0) }}</td>
+        {% if user.role == 'admin' %}
+        <td class="actions">
+          <a class="icon-btn" href="/categories/{{ c.id }}/edit" title="Редактировать">✏️</a>
+          <form method="post" action="/categories/{{ c.id }}/delete" data-confirm="Удалить категорию «{{ c.name }}»? Книги останутся без категории.">
+            <button class="icon-btn danger" title="Удалить">🗑</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty panel"><p>Категорий пока нет.</p></div>
+{% endif %}
+{% endblock %}

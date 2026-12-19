@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Книги — Библиотека{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Книги</h1>
+    <p class="muted">Найдено: {{ total }}{% if user.role == 'admin' %} · режим администратора: все библиотеки{% endif %}</p>
+  </div>
+  <a class="btn btn-primary" href="/books/new">+ Добавить книгу</a>
+</div>
+
+<form class="filters" method="get" action="/books">
+  <input type="search" name="q" value="{{ q }}" placeholder="Поиск по названию или автору…">
+  <select name="status">
+    <option value="">Все статусы</option>
+    {% for k, v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="category">
+    <option value="0">Все категории</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category == c.id }}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <select name="sort">
+    <option value="new" {{ 'selected' if sort == 'new' }}>Сначала новые</option>
+    <option value="title" {{ 'selected' if sort == 'title' }}>По названию</option>
+    <option value="year" {{ 'selected' if sort == 'year' }}>По году</option>
+    <option value="progress" {{ 'selected' if sort == 'progress' }}>По прогрессу</option>
+  </select>
+  <button class="btn btn-dark">Применить</button>
+  <a class="btn btn-ghost" href="/books">Сброс</a>
+</form>
+
+{% if books %}
+<div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th>Книга</th><th>Категория</th><th>Год</th><th>Статус</th><th>Прогресс</th>
+      {% if user.role == 'admin' %}<th>Владелец</th>{% endif %}<th></th>
+    </tr></thead>
+    <tbody>
+    {% for b in books %}
+      <tr data-book="{{ b.id }}" data-total="{{ b.pages_total }}" data-read="{{ b.pages_read }}" data-format="list">
+        <td><a class="book-link" href="/books/{{ b.id }}">{{ b.title }}</a><div class="muted small">{{ b.author }}</div></td>
+        <td>{% if b.category %}<span class="tag">{{ b.category.name }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{{ b.year or '—' }}</td>
+        <td>
+          <select class="js-status status-{{ b.status }}" aria-label="Статус книги">
+            {% for k, v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if b.status == k }}>{{ v }}</option>{% endfor %}
+          </select>
+        </td>
+        <td class="progress-cell">
+          <div class="progress"><div class="progress-fill js-fill" style="width: {{ b.percent }}%"></div></div>
+          <span class="small muted js-progress-text">{{ b.pages_read }}/{{ b.pages_total }} · {{ b.percent }}%</span>
+        </td>
+        {% if user.role == 'admin' %}<td>{{ b.owner.username }}</td>{% endif %}
+        <td class="actions">
+          <a class="icon-btn" title="Редактировать" href="/books/{{ b.id }}/edit">✏️</a>
+          <form method="post" action="/books/{{ b.id }}/delete" data-confirm="Удалить книгу «{{ b.title }}»?">
+            <button class="icon-btn danger" title="Удалить">🗑</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="/books?{{ qs }}&page={{ page - 1 }}">← Назад</a>{% endif %}
+  <span class="muted">Стр. {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-ghost btn-sm" href="/books?{{ qs }}&page={{ page + 1 }}">Вперёд →</a>{% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="empty panel">
+  <p>📭 Ничего не найдено.</p>
+  <a class="btn btn-primary" href="/books/new">Добавить книгу</a>
+</div>
+{% endif %}
+{% endblock %}

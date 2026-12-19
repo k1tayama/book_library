@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Вход — Библиотека{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form class="panel auth-card" method="post" action="/login">
+    <h1>Вход</h1>
+    <input type="hidden" name="next" value="{{ request.query_params.get('next', '') }}">
+    <label>Логин<input name="username" required maxlength="30" value="{{ form.get('username', '') }}" autofocus></label>
+    <label>Пароль<input name="password" type="password" required maxlength="100"></label>
+    <button class="btn btn-primary">Войти</button>
+    <p class="muted small">Нет аккаунта? <a href="/register">Зарегистрируйтесь</a></p>
+    <p class="hint">Демо: <code>admin / admin123</code> · <code>reader / reader123</code></p>
+  </form>
+</div>
+{% endblock %}
